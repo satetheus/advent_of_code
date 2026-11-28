@@ -1,37 +1,38 @@
 use std::fs::File;
 use std::io::{self, BufRead};
 
-fn process_file(file: io::Lines<io::BufReader<File>>) -> (i32, i32) {
-    let mut zero_counter = 0;
-    let mut pass_zero_counter = 0;
-    let mut current_position: i32 = 50;
+fn process_file(file: io::Lines<io::BufReader<File>>) -> (i16, i16) {
+    let mut zero_counter: i16 = 0;
+    let mut pass_zero_counter: i16 = 0;
+    let mut current_position: i16 = 50;
 
     for line in file {
-        let line = match line {
-            Ok(line) => line,
-            Err(_) => return (0, 0),
-        };
+        let Ok(line) = line else { return (0, 0) };
 
-        let mut change_by = line[1..].parse::<i32>().expect("should be number");
-        if line.starts_with("L") {
+        let mut change_by = line.get(1..).unwrap_or("0").parse::<i16>().unwrap_or(0);
+        if line.starts_with('L') {
             change_by *= -1;
         }
         let old_position = current_position;
-        current_position += change_by;
+        current_position = current_position
+            .checked_add(change_by)
+            .unwrap_or(current_position);
 
         if current_position != current_position.rem_euclid(100) || current_position == 0 {
             let mut increment = current_position / 100;
             if increment <= 0 && old_position != 0 {
-                increment -= 1;
+                increment = increment.checked_sub(1).unwrap_or(increment);
             }
             if !(old_position == 0 && current_position.abs() < 100) {
-                pass_zero_counter += 1.max(increment.abs());
+                pass_zero_counter = pass_zero_counter
+                    .checked_add(1.max(increment.abs()))
+                    .unwrap_or(pass_zero_counter);
             }
             current_position = current_position.rem_euclid(100);
         }
 
         if current_position == 0 {
-            zero_counter += 1;
+            zero_counter = zero_counter.checked_add(1).unwrap_or(zero_counter);
         }
     }
 
@@ -42,7 +43,7 @@ fn main() -> std::io::Result<()> {
     let file = io::BufReader::new(File::open("day_1_input.txt")?).lines();
     let results = process_file(file);
 
-    println!("{:?}", results);
+    println!("{results:?}");
 
     Ok(())
 }

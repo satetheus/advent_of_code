@@ -3,14 +3,14 @@ use utils::{process_file, transpose, split_str};
 
 fn main() {
     let input = process_file("day_6_input.txt");
-    let part_1_output = do_operations(input.clone());
-    println!("{:?}", part_1_output);
-    let part_2_output = do_wonky_operations(input);
-    println!("{:?}", part_2_output);
+    let part_1_output = do_operations(&input);
+    println!("{part_1_output:?}");
+    let part_2_output = do_wonky_operations(&input);
+    println!("{part_2_output:?}");
 }
 
 
-fn do_operations(input: Vec<String>) -> i64 {
+fn do_operations(input: &[String]) -> i64 {
     let parsed_input = input.iter().map(|n| split_str!(n)).collect();
     let pivot = transpose(parsed_input);
     let mut total = 0;
@@ -33,7 +33,7 @@ fn do_operations(input: Vec<String>) -> i64 {
 }
 
 
-fn do_wonky_operations(input: Vec<String>) -> i64 {
+fn do_wonky_operations(input: &[String]) -> i64 {
     let parsed_input: Vec<Vec<char>> = input.iter().map(|n| n.chars().collect()).collect();
     let mut total = 0;
     let pivot = transpose(parsed_input);
@@ -75,12 +75,12 @@ mod tests {
     #[test]
     fn test_do_operations() {
         let input: Vec<String> = vec!["123 328 51 64".to_string(),"45 64 387 23".to_string(),"6 98 215 314".to_string(),"* + * +".to_string()];
-        assert_eq!(do_operations(input), 4277556);
+        assert_eq!(do_operations(&input), 4_277_556);
     }
 
     #[test]
     fn test_do_wonky_operations() {
         let input: Vec<String> = vec!["123 328  51 64 ".to_string()," 45 64  387 23 ".to_string(),"  6 98  215 314".to_string(),"*   +   *   +  ".to_string()];
-        assert_eq!(do_wonky_operations(input), 3263827);
+        assert_eq!(do_wonky_operations(&input), 3_263_827);
     }
 }

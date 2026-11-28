@@ -3,14 +3,14 @@ use utils::{process_file,transpose};
 
 fn main() {
     let input = process_file("day_7_input.txt");
-    let part_1 = count_splits(run_laser(input.clone()));
-    println!("{}", part_1);
-    let part_2 = run_number_laser(input);
-    println!("{}", part_2);
+    let part_1 = count_splits(run_laser(&input));
+    println!("{part_1}");
+    let part_2 = run_number_laser(&input);
+    println!("{part_2}");
 }
 
 
-fn run_laser(input: Vec<String>) -> Vec<Vec<char>> {
+fn run_laser(input: &[String]) -> Vec<Vec<char>> {
     let mut grid: Vec<Vec<char>> = input.iter().map(|n| n.chars().collect()).collect();
 
     for (i, line) in grid.clone().iter().enumerate() {
@@ -18,12 +18,12 @@ fn run_laser(input: Vec<String>) -> Vec<Vec<char>> {
         for (j, item) in line.iter().enumerate() {
             if *item != '.' { continue }
             let above = &grid[i-1][j];
-            let left = *line.get((j as isize-1) as usize).unwrap_or(&'.');
-            let right = *line.get((j as isize+1) as usize).unwrap_or(&'.');
+            let left = *line.get((j.cast_signed()-1).cast_unsigned()).unwrap_or(&'.');
+            let right = *line.get((j.cast_signed()+1).cast_unsigned()).unwrap_or(&'.');
 
             if left == '.' && right == '.' && !['S','|'].contains(above) { continue }
 
-            grid[i][j] = '|'
+            grid[i][j] = '|';
         }
     }
 
@@ -31,12 +31,12 @@ fn run_laser(input: Vec<String>) -> Vec<Vec<char>> {
 }
 
 
-fn wonky_add(a: String, b:String) -> String {
+fn wonky_add(a: &str, b:&str) -> String {
     (a.parse::<i64>().unwrap_or(0) + b.parse::<i64>().unwrap_or(0)).to_string()
 }
 
 
-fn run_number_laser(input: Vec<String>) -> i64 {
+fn run_number_laser(input: &[String]) -> i64 {
     let mut grid: Vec<Vec<String>> = input.iter().map(|n| n.chars().map(|i| i.to_string()).collect()).collect();
 
     // rust really did not like what I was trying to do here with the mix types
@@ -48,21 +48,21 @@ fn run_number_laser(input: Vec<String>) -> i64 {
             if *item != "." { continue }
             grid[i][j] = "0".to_string();
             let above = grid[i-1][j].clone();
-            let left = line.get((j as isize-1) as usize).unwrap_or(&".".to_string()).clone();
-            let right = line.get((j as isize+1) as usize).unwrap_or(&".".to_string()).clone();
+            let left = line.get((j.cast_signed()-1).cast_unsigned()).unwrap_or(&".".to_string()).clone();
+            let right = line.get((j.cast_signed()+1).cast_unsigned()).unwrap_or(&".".to_string()).clone();
 
             if above == "S" { grid[i][j] = "1".to_string(); }
 
             if above.chars().next().expect("formats wrong").is_numeric() {
-                grid[i][j] = wonky_add(grid[i][j].clone(),above);
+                grid[i][j] = wonky_add(&grid[i][j].clone(),&above);
             }
 
-            if *left == "^".to_string() {
-                grid[i][j] = wonky_add(grid[i][j].clone(),grid[i-1][j-1].clone());
+            if left == "^" {
+                grid[i][j] = wonky_add(&grid[i][j].clone(),&grid[i-1][j-1].clone());
             }
 
-            if *right == "^".to_string() {
-                grid[i][j] = wonky_add(grid[i][j].clone(),grid[i-1][j+1].clone());
+            if right == "^" {
+                grid[i][j] = wonky_add(&grid[i][j].clone(),&grid[i-1][j+1].clone());
             }
         }
     }
@@ -74,7 +74,7 @@ fn run_number_laser(input: Vec<String>) -> i64 {
 
 fn count_splits(input: Vec<Vec<char>>) -> usize {
     let pivot = transpose(input);
-    let joined: Vec<String> = pivot.iter().map(|n| n.into_iter().collect()).collect();
+    let joined: Vec<String> = pivot.iter().map(|n| n.iter().collect()).collect();
 
     joined.iter().map(|n| n.matches("|^").count()).sum()
 }
@@ -103,7 +103,7 @@ mod tests {
         ".^.^.^.^.^...^.".to_string(),
         "...............".to_string()];
 
-        assert_eq!(run_laser(ex_input),
+        assert_eq!(run_laser(&ex_input),
         vec![vec!['.','.','.','.','.','.','.','S','.','.','.','.','.','.','.'],
         vec!['.','.','.','.','.','.','.','|','.','.','.','.','.','.','.'],
         vec!['.','.','.','.','.','.','|','^','|','.','.','.','.','.','.'],
@@ -141,7 +141,7 @@ mod tests {
         ".^.^.^.^.^...^.".to_string(),
         "...............".to_string()];
 
-        assert_eq!(run_number_laser(ex_input), 40);
+        assert_eq!(run_number_laser(&ex_input), 40);
     }
 
     #[test]
@@ -163,6 +163,6 @@ mod tests {
         ".^.^.^.^.^...^.".to_string(),
         "...............".to_string()];
 
-        assert_eq!(count_splits(run_laser(ex_input)), 21);
+        assert_eq!(count_splits(run_laser(&ex_input)), 21);
     }
 }
