@@ -5,24 +5,10 @@ edition = "2024"
 
 [dependencies]
 itertools = "0.14.0"
-utils = { path = "../utils" }
+utils = { path = "../../utils" }
 
 [profile.release]
 debug = true
 
-[lints.clippy]
-pedantic = { level = "deny", priority = -1 }
-nursery = { level = "deny", priority = -1 }
-unwrap_used = "deny"
-expect_used = "deny"
-indexing_slicing = "deny"
-arithmetic_side_effects = "deny"
-unreachable = "deny"
-unimplemented = "deny"
-unchecked_time_subtraction = "deny"
-todo = "deny"
-string_slice = "deny"
-panic_in_result_fn = "deny"
-panic = "deny"
-exit = "deny"
-as_conversions = "deny"
+[lints]
+workspace = true

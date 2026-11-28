@@ -5,4 +5,7 @@ edition = "2024"
 
 [dependencies]
 itertools = "0.14.0"
-utils = { path = "../utils" }
+utils = { path = "../../utils" }
+
+[lints]
+workspace = true
