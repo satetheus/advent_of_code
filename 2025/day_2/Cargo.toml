@@ -7,8 +7,5 @@ edition = "2024"
 itertools = "0.14.0"
 utils = { path = "../../utils" }
 
-[profile.release]
-debug = true
-
 [lints]
 workspace = true
