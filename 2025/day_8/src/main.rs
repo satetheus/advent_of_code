@@ -2,9 +2,14 @@ use itertools::Itertools;
 use utils::{process_file, split_str};
 
 fn main() {
-    let input = string_to_points(process_file("day_8_input.txt"));
-    let _output = get_distance_list(input);
-    println!("This ran!");
+    match process_file("2025", "8") {
+        Some(in_file) => {
+            let input = string_to_points(in_file);
+            let _output = get_distance_list(input);
+            println!("This ran!");
+        },
+        None => (),
+    }
 }
 
 fn string_to_points(input: Vec<String>) -> Vec<[i64; 3]> {

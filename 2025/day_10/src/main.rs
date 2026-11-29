@@ -2,22 +2,26 @@ use itertools::Itertools;
 use utils::{split_str, process_file};
 
 fn main() {
-    let input = process_file("day_10_input.txt");
-    let parsed_input: Vec<Machine> = input.iter().map(|n| n.into()).collect();
-    let parsed_input_2: Vec<Machine> = input.iter().map(|n| n.into()).collect();
-    let mut part1_total: usize = 0;
-    let mut part2_total: usize = 0;
+    match process_file("2025", "10") {
+        Some(input) => {
+            let parsed_input: Vec<Machine> = input.iter().map(|n| n.into()).collect();
+            let parsed_input_2: Vec<Machine> = input.iter().map(|n| n.into()).collect();
+            let mut part1_total: usize = 0;
+            let mut part2_total: usize = 0;
 
-    for mut machine in parsed_input {
-        part1_total += get_min_buttons(&mut machine);
+            for mut machine in parsed_input {
+                part1_total += get_min_buttons(&mut machine);
+            }
+
+            for mut machine in parsed_input_2 {
+                part2_total += get_min_joltage_buttons(&mut machine);
+            }
+
+            println!("{:?}", part1_total);
+            println!("{:?}", part2_total);
+        },
+        None => (),
     }
-
-    for mut machine in parsed_input_2 {
-        part2_total += get_min_joltage_buttons(&mut machine);
-    }
-
-    println!("{:?}", part1_total);
-    println!("{:?}", part2_total);
 }
 
 #[derive(Debug)]

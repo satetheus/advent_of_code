@@ -2,11 +2,15 @@ use utils::{process_file,transpose};
 
 
 fn main() {
-    let input = process_file("day_7_input.txt");
-    let part_1 = count_splits(run_laser(&input));
-    println!("{part_1}");
-    let part_2 = run_number_laser(&input);
-    println!("{part_2}");
+    match process_file("2025", "7") {
+        Some(input) => {
+            let part_1 = count_splits(run_laser(&input));
+            println!("{part_1}");
+            let part_2 = run_number_laser(&input);
+            println!("{part_2}");
+        },
+        None => (),
+    }
 }
 
 

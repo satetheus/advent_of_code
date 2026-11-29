@@ -26,20 +26,24 @@ fn get_joltage(battery: &str, count: usize) -> i64 {
 
 
 fn main() {
-    let input = process_file("day_3_input.txt");
-    let mut total_part1 = 0;
-    let mut total_part2 = 0;
+    match process_file("2025", "3") {
+        Some(input) => {
+            let mut total_part1 = 0;
+            let mut total_part2 = 0;
 
-    for line in input.clone() {
-        total_part1 += get_joltage(&line, 2);
+            for line in input.clone() {
+                total_part1 += get_joltage(&line, 2);
+            }
+
+            for line in input {
+                total_part2 += get_joltage(&line, 12);
+            }
+
+            println!("{total_part1}");
+            println!("{total_part2}");
+        },
+        None => (),
     }
-
-    for line in input {
-        total_part2 += get_joltage(&line, 12);
-    }
-
-    println!("{total_part1}");
-    println!("{total_part2}");
 }
 
 

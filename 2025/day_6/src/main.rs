@@ -2,11 +2,15 @@ use utils::{process_file, transpose, split_str};
 
 
 fn main() {
-    let input = process_file("day_6_input.txt");
-    let part_1_output = do_operations(&input);
-    println!("{part_1_output:?}");
-    let part_2_output = do_wonky_operations(&input);
-    println!("{part_2_output:?}");
+    match process_file("2025", "6") {
+        Some(input) => {
+            let part_1_output = do_operations(&input);
+            println!("{part_1_output:?}");
+            let part_2_output = do_wonky_operations(&input);
+            println!("{part_2_output:?}");
+        },
+        None => (),
+    }
 }
 
 

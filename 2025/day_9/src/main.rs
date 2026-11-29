@@ -1,9 +1,14 @@
 use utils::{split_str, process_file};
 
 fn main() {
-    let points = strings_to_points(process_file("day_9_input.txt"));
-    let part_1 = get_largest_square(points);
-    println!("{}", part_1);
+    match process_file("2025", "9") {
+        Some(input) => {
+            let points = strings_to_points(input);
+            let part_1 = get_largest_square(points);
+            println!("{}", part_1);
+        },
+        None => (),
+    }
 }
 
 fn strings_to_points(input: Vec<String>) -> Vec<[i64; 2]> {

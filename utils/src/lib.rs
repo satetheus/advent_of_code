@@ -2,16 +2,25 @@
 // process_file is.
 use std::io::{BufReader,BufRead};
 use std::fs::File;
-use std::path::Path;
 
 
-pub fn process_file(filename: impl AsRef<Path>) -> Vec<String> {
-    let file = File::open(filename).expect("file not found");
-    let contents = BufReader::new(file);
+pub fn process_file(year: &str, day: &str) -> Option<Vec<String>> {
+    let filename = "inputs/day_".to_owned() + day + "_input.txt";
+    match File::open(filename) {
+        Ok(file) => {
+            let contents = BufReader::new(file);
 
-    contents.lines()
-        .map(|n| n.expect("couldn't parse line"))
-        .collect::<Vec<String>>()
+            Some(contents.lines()
+                .map(|n| n.expect("couldn't parse line"))
+                .collect::<Vec<String>>())
+        },
+        Err(_) => {
+            println!("File: 'inputs/day_{day}_input.txt' not found");
+            println!("Please download it from:");
+            println!("https://adventofcode.com/{year}/day/{day}/input");
+            None
+        },
+    }
 }
 
 
