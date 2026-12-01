@@ -20,4 +20,4 @@ exit = "deny"
 as_conversions = "deny"
 
 [workspace.dependencies]
-utils = { workspace = true }
+utils = { path = "../utils" }
