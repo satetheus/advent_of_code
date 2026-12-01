@@ -12,7 +12,6 @@ fn main() {
         println!("{top_total}");
 
         let bottom_3 = get_least_items(&mapped, 3);
-        dbg!(&bottom_3);
         let bottom_total: i32 = bottom_3
             .iter()
             .map(|key| key.0.parse::<i32>().unwrap_or(0))
