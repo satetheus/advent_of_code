@@ -9,9 +9,7 @@ fn main() {
             .map_or_else(String::new, std::clone::Clone::clone);
 
         for point in points.chars() {
-            total_1 = total_1
-                .checked_add(get_dist(curr, point))
-                .unwrap_or(total_1);
+            total_1 = total_1.saturating_add(get_dist(curr, point));
             curr = point;
         }
 
@@ -21,9 +19,7 @@ fn main() {
         let mut total_2 = 0_usize;
 
         for point in arrange_instructions(&points) {
-            total_2 = total_2
-                .checked_add(get_dist(curr, point))
-                .unwrap_or(total_2);
+            total_2 = total_2.saturating_add(get_dist(curr, point));
             curr = point;
         }
 
@@ -53,8 +49,7 @@ fn get_dist(curr: char, next: char) -> usize {
         6
     } else if curr_index > next_index {
         6_usize
-            .checked_add(next_index)
-            .unwrap_or(0)
+            .saturating_add(next_index)
             .saturating_sub(curr_index)
     } else {
         next_index.saturating_sub(curr_index)
