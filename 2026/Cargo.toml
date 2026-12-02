@@ -19,5 +19,11 @@ panic = "deny"
 exit = "deny"
 as_conversions = "deny"
 
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+panic = "abort"
+
 [workspace.dependencies]
 utils = { path = "../utils" }
