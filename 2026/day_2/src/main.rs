@@ -4,7 +4,9 @@ fn main() {
     if let Some(input) = process_file("2026", "2") {
         let mut total = 0_usize;
         let mut curr = 'r';
-        let points = input.first().map_or_else(String::new, std::clone::Clone::clone);
+        let points = input
+            .first()
+            .map_or_else(String::new, std::clone::Clone::clone);
 
         for point in points.chars() {
             total = total.checked_add(get_dist(curr, point)).unwrap_or(total);
@@ -23,7 +25,10 @@ fn get_dist(curr: char, next: char) -> usize {
     if curr == next {
         6
     } else if curr_index > next_index {
-        6_usize.checked_add(next_index).unwrap_or(0).saturating_sub(curr_index)
+        6_usize
+            .checked_add(next_index)
+            .unwrap_or(0)
+            .saturating_sub(curr_index)
     } else {
         next_index.saturating_sub(curr_index)
     }
