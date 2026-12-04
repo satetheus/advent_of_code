@@ -1,13 +1,10 @@
 use itertools::Itertools;
 use std::collections::HashMap;
-use utils::process_file;
+use utils::{ToCharVecExt, process_file};
 
 fn main() {
     if let Some(input) = process_file("2026", "3") {
-        let map = input
-            .iter()
-            .map(|n| n.chars().collect::<Vec<char>>())
-            .collect::<Vec<_>>();
+        let map = input.to_char_vec();
 
         let solution_1 = count_squares(&get_trees(&map));
         println!("{solution_1}");
@@ -81,7 +78,7 @@ fn count_rotated_trees(input: &[Vec<char>]) -> i32 {
 
     for (i, point) in trees.iter().enumerate() {
         for index in i.saturating_add(1)..trees.len() {
-            let point2 = trees.get(index).unwrap_or(&[isize::MAX,isize::MAX]);
+            let point2 = trees.get(index).unwrap_or(&[isize::MAX, isize::MAX]);
             let dists = (
                 point2[0].saturating_sub(point[0]),
                 point2[1].saturating_sub(point[1]),
