@@ -11,6 +11,10 @@ fn main() {
         }
 
         println!("{total}");
+
+        let big = input.join("").chars().collect::<Vec<char>>();
+
+        println!("{}", count_instructions(&big));
     }
 }
 
