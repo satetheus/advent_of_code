@@ -1,0 +1,10 @@
+[package]
+name = "day_4"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+utils = { workspace = true }
+
+[lints]
+workspace = true
