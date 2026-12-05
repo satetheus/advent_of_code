@@ -50,6 +50,29 @@ pub fn transpose<T>(input: Vec<Vec<T>>) -> Vec<Vec<T>> {
         .collect()
 }
 
+pub fn split_digits(num: u32) -> Vec<u32> {
+    let mut digits = Vec::new();
+    let mut remaining = num;
+
+    while remaining > 0 {
+        digits.push(remaining.strict_rem(10));
+        remaining = remaining.strict_div(10);
+    }
+    digits.reverse();
+
+    digits
+}
+
+pub fn join_digits(digits: Vec<u32>) -> u32 {
+    let mut total: u32 = 0;
+
+    for digit in digits {
+        total = total.saturating_mul(10).saturating_add(digit);
+    }
+
+    total
+}
+
 #[macro_export]
 macro_rules! split_str {
     ($input: expr) => {
