@@ -1,4 +1,3 @@
-use itertools::{Itertools, repeat_n};
 use std::collections::HashSet;
 use utils::{join_digits, process_file, split_digits, split_str};
 
@@ -6,76 +5,90 @@ fn main() {
     if let Some(input) = process_file("2026", "5") {
         let buttons: Vec<String> = split_str!(input.first().unwrap_or(&String::new()));
 
-        //TODO put this in it's own function so it can be tested
-        let mut numbers = HashSet::new();
+        let mut numbers: HashSet<u32> = HashSet::from([0]);
+        for _i in 1..=3 {
+            let mut new_numbers: HashSet<u32> = HashSet::new();
 
-        for combo in &buttons {
-            numbers.insert(push_buttons(vec![&combo]));
+            for button in &buttons {
+                for number in &numbers {
+                    new_numbers.insert(push_button(*number, button));
+                }
+            }
+
+            for number in new_numbers {
+                numbers.insert(number);
+            }
         }
 
-        for combo in repeat_n(buttons.iter(), 2).multi_cartesian_product() {
-            numbers.insert(push_buttons(combo));
-        }
-
-        for combo in repeat_n(buttons.iter(), 3).multi_cartesian_product() {
-            numbers.insert(push_buttons(combo));
-        }
-
-        //TODO check combinations because push_buttons is correct
         let total: u32 = numbers.iter().sum();
-        println!("{total:?}");
+        println!("part1: {total:?}");
+
+        let mut numbers: HashSet<u32> = HashSet::from([0]);
+        loop {
+            let mut new_numbers: HashSet<u32> = HashSet::new();
+
+            for button in &buttons {
+                for number in &numbers {
+                    new_numbers.insert(push_button(*number, button));
+                }
+            }
+
+            let old_len = numbers.len();
+
+            for number in new_numbers {
+                numbers.insert(number);
+            }
+
+            if old_len == numbers.len() {
+                break;
+            }
+        }
+
+        let total: u32 = numbers.iter().sum();
+        println!("part2: {total:?}");
     }
 }
 
-fn push_buttons(buttons: Vec<&String>) -> u32 {
-    let mut total: u32 = 0;
+fn push_button(total: u32, button: &str) -> u32 {
+    let new_total;
 
-    // this is absoutely ridiculous
-    for button in buttons {
-        let prev_total = total;
+    let vals: Vec<u32> = button
+        .chars()
+        .filter(char::is_ascii_digit)
+        .map(|n| n.to_digit(10).unwrap_or(1))
+        .collect();
+    let val_1: u32 = *vals.first().unwrap_or(&10_u32);
+    let val_2: u32 = *vals.get(1).unwrap_or(&10_u32);
 
-        let vals: Vec<u32> = button
-            .chars()
-            .filter(char::is_ascii_digit)
-            .map(|n| n.to_digit(10).unwrap_or(1))
-            .collect();
+    if button.contains('*') {
+        new_total = total.saturating_mul(val_1);
+    } else if button.contains('/') {
+        new_total = total.strict_div(val_1);
+    } else if button.contains('-') {
+        let digits: Vec<u32> = split_digits(total);
 
-        if button.contains('*') {
-            total = total.saturating_mul(*vals.first().unwrap_or(&1_u32));
-        } else if button.contains('/') {
-            total = total.strict_div(*vals.first().unwrap_or(&1_u32));
-        } else if button.contains('-') {
-            let val1: u32 = *vals.first().unwrap_or(&10_u32);
-            let val2: u32 = *vals.get(1).unwrap_or(&10_u32);
-
-            let mut digits: Vec<u32> = split_digits(total);
-            let replace: Vec<_> = digits
-                .iter()
-                .enumerate()
-                .filter(|&(_, n)| *n == val1)
-                .map(|(i, _)| i)
-                .collect();
-            for change in replace {
-                digits[change] = val2;
+        let mut new_digits = Vec::new();
+        for digit in digits {
+            if digit == val_1 {
+                new_digits.push(val_2);
+            } else {
+                new_digits.push(digit);
             }
-            total = join_digits(digits);
-        } else if button.contains('o') {
-            total = format!("{total:o}").parse::<u32>().unwrap_or(0);
-        } else if button.contains('b') {
-            total = total.saturating_div(10);
-        } else {
-            total = total
-                .saturating_mul(10)
-                .saturating_add(*vals.first().unwrap_or(&1_u32));
         }
-
-        if total > 9999 {
-            total = prev_total;
-            break;
-        }
+        new_total = join_digits(new_digits);
+    } else if button.contains('o') {
+        new_total = format!("{total:o}").parse::<u32>().unwrap_or(0);
+    } else if button.contains('b') {
+        new_total = total.saturating_div(10);
+    } else {
+        new_total = total.saturating_mul(10).saturating_add(val_1);
     }
 
-    total
+    if new_total > 9999 {
+        return total;
+    }
+
+    new_total
 }
 
 #[cfg(test)]
@@ -83,151 +96,27 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_push_buttons() {
-        assert_eq!(
-            1,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[oct]".to_string(),
-                &"[bksp]".to_string()
-            ])
-        );
-        assert_eq!(
-            2,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[/2]".to_string(),
-                &"[/2]".to_string()
-            ])
-        );
-        assert_eq!(
-            4,
-            push_buttons(vec![&"[9]".to_string(), &"[/2]".to_string()])
-        );
-        assert_eq!(
-            5,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[oct]".to_string(),
-                &"[/2]".to_string()
-            ])
-        );
-        assert_eq!(
-            8,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[*9]".to_string(),
-                &"[bksp]".to_string()
-            ])
-        );
-        assert_eq!(9, push_buttons(vec![&"[9]".to_string()]));
-        assert_eq!(
-            11,
-            push_buttons(vec![&"[9]".to_string(), &"[oct]".to_string()])
-        );
-        assert_eq!(
-            13,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[oct]".to_string(),
-                &"[oct]".to_string()
-            ])
-        );
-        assert_eq!(
-            36,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[/2]".to_string(),
-                &"[*9]".to_string()
-            ])
-        );
-        assert_eq!(
-            40,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[*9]".to_string(),
-                &"[/2]".to_string()
-            ])
-        );
-        assert_eq!(
-            49,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[9]".to_string(),
-                &"[/2]".to_string()
-            ])
-        );
-        assert_eq!(
-            81,
-            push_buttons(vec![&"[9]".to_string(), &"[*9]".to_string()])
-        );
-        assert_eq!(
-            89,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[*9]".to_string(),
-                &"[1->9]".to_string()
-            ])
-        );
-        assert_eq!(
-            99,
-            push_buttons(vec![&"[9]".to_string(), &"[9]".to_string()])
-        );
-        assert_eq!(
-            119,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[oct]".to_string(),
-                &"[9]".to_string()
-            ])
-        );
-        assert_eq!(
-            121,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[*9]".to_string(),
-                &"[oct]".to_string()
-            ])
-        );
-        assert_eq!(
-            143,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[9]".to_string(),
-                &"[oct]".to_string()
-            ])
-        );
-        assert_eq!(
-            729,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[*9]".to_string(),
-                &"[*9]".to_string()
-            ])
-        );
-        assert_eq!(
-            819,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[*9]".to_string(),
-                &"[9]".to_string()
-            ])
-        );
-        assert_eq!(
-            891,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[9]".to_string(),
-                &"[*9]".to_string()
-            ])
-        );
-        assert_eq!(
-            999,
-            push_buttons(vec![
-                &"[9]".to_string(),
-                &"[9]".to_string(),
-                &"[9]".to_string()
-            ])
-        );
+    fn test_push_button() {
+        assert_eq!(1, push_button(11, "[bksp]"));
+        assert_eq!(2, push_button(4, "[/2]"));
+        assert_eq!(4, push_button(9, "[/2]"));
+        assert_eq!(5, push_button(11, "[/2]"));
+        assert_eq!(8, push_button(81, "[bksp]"));
+        assert_eq!(9, push_button(0, "[9]"));
+        assert_eq!(11, push_button(9, "[oct]"));
+        assert_eq!(13, push_button(11, "[oct]"));
+        assert_eq!(36, push_button(4, "[*9]"));
+        assert_eq!(40, push_button(81, "[/2]"));
+        assert_eq!(49, push_button(99, "[/2]"));
+        assert_eq!(81, push_button(9, "[*9]"));
+        assert_eq!(89, push_button(81, "[1->9]"));
+        assert_eq!(99, push_button(9, "[9]"));
+        assert_eq!(119, push_button(11, "[9]"));
+        assert_eq!(121, push_button(81, "[oct]"));
+        assert_eq!(143, push_button(99, "[oct]"));
+        assert_eq!(729, push_button(81, "[*9]"));
+        assert_eq!(819, push_button(81, "[9]"));
+        assert_eq!(891, push_button(99, "[*9]"));
+        assert_eq!(999, push_button(99, "[9]"));
     }
 }
