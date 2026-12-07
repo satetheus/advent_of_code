@@ -16,32 +16,53 @@ fn main() {
 
         // this fucking -1 was so important because I decided to count starting
         // at one, rather than zero. fuck.
-        let dist1 = grid.get(&1).unwrap_or(&(0, vec![])).0-1;
-        let dist2 = grid.get(&2).unwrap_or(&(0, vec![])).0-1;
-        let dist3 = grid.get(&3).unwrap_or(&(0, vec![])).0-1;
+        let dist1 = grid.get(&1).unwrap_or(&(0, vec![])).0 - 1;
+        let dist2 = grid.get(&2).unwrap_or(&(0, vec![])).0 - 1;
+        let dist3 = grid.get(&3).unwrap_or(&(0, vec![])).0 - 1;
 
         let center1 = (47, 30);
         let center2 = (29, 59);
         let center3 = (56, 35);
 
         // find the line
-        let found = check_all_combos(
-            center1, dist1,
-            center2, dist2,
-            center3, dist3
-        );
+        let found = check_all_combos(center1, dist1, center2, dist2, center3, dist3);
 
-        dbg!(found.0);
-        dbg!(dist1 == get_distance(found.0, center1));
-        dbg!(dist2 == get_distance(found.0, center2));
-        dbg!(dist3 == get_distance(found.0, center3));
+        let mut test_point = found.2;
+        let mut loop_total = 0;
+        let direction = (
+            (found.0.0 - test_point.0) / (found.0.0 - test_point.0).abs(),
+            (found.0.1 - test_point.1) / (found.0.1 - test_point.1).abs(),
+        );
+        dbg!(direction);
+
+        // this jagged piece of shit of a codeblock doesn't do anything helpful
+        while dist1 != get_distance(test_point, center1) {
+            if dist1 < get_distance(test_point, center1) {
+                test_point.0 += direction.0;
+                test_point.1 += direction.1;
+            } else if dist1 > get_distance(test_point, center1) {
+                test_point.0 -= direction.0;
+                test_point.1 -= direction.1;
+            }
+            dbg!(test_point);
+            dbg!(dist1, get_distance(test_point, center1));
+            loop_total += 1;
+            if loop_total > 100 {
+                break;
+            }
+        }
+        dbg!(test_point);
+        dbg!(dist1 == get_distance(test_point, center1));
+        dbg!(dist2 == get_distance(test_point, center2));
+        dbg!(dist3 == get_distance(test_point, center3));
     }
 }
 
 const fn get_distance((x1, y1): (i32, i32), (x2, y2): (i32, i32)) -> i32 {
-    (x1-x2).abs()+(y1-y2).abs()
+    (x1 - x2).abs() + (y1 - y2).abs()
 }
 
+// what the fuck.
 fn check_all_combos(
     center1: (i32, i32),
     dist1: i32,
@@ -71,6 +92,8 @@ fn check_all_combos(
     ((0, 0), (0, 0), (0, 0))
 }
 
+// this was not a good idea
+// geneva drive inspired bullshit
 const fn cycle(input: i32) -> i32 {
     // cycles through 0, 1, 0, -1 given an input number
     i32::pow(-1, (input / 2).unsigned_abs()) * (input % 2)
@@ -254,15 +277,28 @@ mod tests {
 
     #[test]
     fn test_check_all_combos() {
-        let dist1 = 3;
-        let dist2 = 2;
-        let dist3 = 2;
+        let mut lights = HashMap::from([
+            (1, (0, vec![4, 6, 3])),
+            (2, (0, vec![5, 9])),
+            (3, (0, vec![1, 8])),
+            (4, (0, vec![1, 9])),
+            (5, (0, vec![7, 6, 2])),
+            (6, (0, vec![9, 8, 1, 5])),
+            (7, (0, vec![8, 5])),
+            (8, (0, vec![7, 6, 3])),
+            (9, (0, vec![6, 2, 4])),
+        ]);
+        update_dists(&mut lights, &[7]);
+
+        let dist1 = lights.get(&1).unwrap_or(&(0, vec![])).0 - 1;
+        let dist2 = lights.get(&2).unwrap_or(&(0, vec![])).0 - 1;
+        let dist3 = lights.get(&3).unwrap_or(&(0, vec![])).0 - 1;
         let center1 = (1, -2);
         let center2 = (0, 0);
         let center3 = (2, -2);
 
         let output = check_all_combos(center1, dist1, center2, dist2, center3, dist3);
-        assert_eq!(output, ((1,1),(0,2),(2,0)));
+        assert_eq!(output, ((1, 1), (0, 2), (2, 0)));
     }
 
     #[test]
@@ -279,6 +315,6 @@ mod tests {
 
     #[test]
     fn test_get_distance() {
-        assert_eq!(get_distance((0,0), (2,-2)), 4);
+        assert_eq!(get_distance((0, 0), (2, -2)), 4);
     }
 }
