@@ -11,7 +11,77 @@ fn main() {
         println!("center: {max_id}");
 
         println!("{:?}", grid.keys().collect::<Vec<&i32>>().sort());
+
+        update_dists(&mut grid, &[2026]);
+
+        // this fucking -1 was so important because I decided to count starting
+        // at one, rather than zero. fuck.
+        let dist1 = grid.get(&1).unwrap_or(&(0, vec![])).0-1;
+        let dist2 = grid.get(&2).unwrap_or(&(0, vec![])).0-1;
+        let dist3 = grid.get(&3).unwrap_or(&(0, vec![])).0-1;
+
+        let center1 = (47, 30);
+        let center2 = (29, 59);
+        let center3 = (56, 35);
+
+        // find the line
+        let found = check_all_combos(
+            center1, dist1,
+            center2, dist2,
+            center3, dist3
+        );
+
+        dbg!(found.0);
+        dbg!(dist1 == get_distance(found.0, center1));
+        dbg!(dist2 == get_distance(found.0, center2));
+        dbg!(dist3 == get_distance(found.0, center3));
     }
+}
+
+const fn get_distance((x1, y1): (i32, i32), (x2, y2): (i32, i32)) -> i32 {
+    (x1-x2).abs()+(y1-y2).abs()
+}
+
+fn check_all_combos(
+    center1: (i32, i32),
+    dist1: i32,
+    center2: (i32, i32),
+    dist2: i32,
+    center3: (i32, i32),
+    dist3: i32,
+) -> ((i32, i32), (i32, i32), (i32, i32)) {
+    for i in 0..=64 {
+        let new_1 = (
+            center1.0 + dist1 * cycle(i),
+            center1.1 + dist1 * cycle(i + 1),
+        );
+        let new_2 = (
+            center2.0 + dist2 * cycle(i / 4),
+            center2.1 + dist2 * cycle(i / 4 + 1),
+        );
+        let new_3 = (
+            center3.0 + dist3 * cycle(i / 16),
+            center3.1 + dist3 * cycle(i / 16 + 1),
+        );
+        if collinear_check(new_1, new_2, new_3) {
+            return (new_1, new_2, new_3);
+        }
+    }
+
+    ((0, 0), (0, 0), (0, 0))
+}
+
+const fn cycle(input: i32) -> i32 {
+    // cycles through 0, 1, 0, -1 given an input number
+    i32::pow(-1, (input / 2).unsigned_abs()) * (input % 2)
+}
+
+const fn collinear_check((x1, y1): (i32, i32), (x2, y2): (i32, i32), (x3, y3): (i32, i32)) -> bool {
+    if x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2) == 0 {
+        return true;
+    }
+
+    false
 }
 
 fn make_grid(input: Vec<String>) -> HashMap<i32, (i32, Vec<i32>)> {
@@ -171,5 +241,44 @@ mod tests {
         ]);
         assert_eq!(lights, expected);
         assert_eq!(center, 6);
+
+        update_dists(&mut lights, &[1]);
+        assert_eq!(lights.get(&6).unwrap_or(&(0, vec![])).0, 2);
+    }
+
+    #[test]
+    fn test_collinear_check() {
+        assert!(collinear_check((0, 2), (2, 0), (4, -2)));
+        assert!(!collinear_check((1, 2), (2, 3), (4, -2)));
+    }
+
+    #[test]
+    fn test_check_all_combos() {
+        let dist1 = 3;
+        let dist2 = 2;
+        let dist3 = 2;
+        let center1 = (1, -2);
+        let center2 = (0, 0);
+        let center3 = (2, -2);
+
+        let output = check_all_combos(center1, dist1, center2, dist2, center3, dist3);
+        assert_eq!(output, ((1,1),(0,2),(2,0)));
+    }
+
+    #[test]
+    fn test_cycle() {
+        assert_eq!(cycle(0), 0);
+        assert_eq!(cycle(1), 1);
+        assert_eq!(cycle(2), 0);
+        assert_eq!(cycle(3), -1);
+        assert_eq!(cycle(4), 0);
+        assert_eq!(cycle(5), 1);
+        assert_eq!(cycle(6), 0);
+        assert_eq!(cycle(7), -1);
+    }
+
+    #[test]
+    fn test_get_distance() {
+        assert_eq!(get_distance((0,0), (2,-2)), 4);
     }
 }
