@@ -6,7 +6,12 @@ fn main() {
         let mut map = HashMap::new();
 
         for (i, line) in input.iter().enumerate() {
-            let id = input.get(i).map_or("", |n| n).split_whitespace().next().unwrap_or("");
+            let id = input
+                .get(i)
+                .map_or("", |n| n)
+                .split_whitespace()
+                .next()
+                .unwrap_or("");
             map.insert(id.to_string(), line.clone());
         }
 
@@ -18,7 +23,7 @@ fn main() {
     }
 }
 
-#[derive(PartialEq,Debug)]
+#[derive(PartialEq, Debug)]
 struct Point {
     x: i32,
     y: i32,
@@ -29,44 +34,48 @@ impl From<&str> for Point {
         let coordinates: Vec<_> = input.split(',').collect();
 
         Self {
-            x: coordinates.first().unwrap_or(&"").parse::<i32>().unwrap_or(0),
-            y: coordinates.get(1).unwrap_or(&"").parse::<i32>().unwrap_or(0),
+            x: coordinates
+                .first()
+                .unwrap_or(&"")
+                .parse::<i32>()
+                .unwrap_or(0),
+            y: coordinates
+                .get(1)
+                .unwrap_or(&"")
+                .parse::<i32>()
+                .unwrap_or(0),
         }
     }
 }
 
 fn parse_line(line: &str, map: &HashMap<String, String>) -> Point {
     match line.split_whitespace().collect::<Vec<_>>().as_slice() {
-        [_, "is", "at", point] => {
-            Point::from(*point)
-        },
+        [_, "is", "at", point] => Point::from(*point),
         [_, "is", delta, "from", p1] => {
             let point1 = parse_line(map.get(*p1).unwrap_or(&String::new()), map);
             let point2 = Point::from(*delta);
             point_add(&point1, &point2)
-        },
+        }
         [_, "is", "between", p1, "and", p2] => {
             let point1 = parse_line(map.get(*p1).unwrap_or(&String::new()), map);
             let point2 = parse_line(map.get(*p2).unwrap_or(&String::new()), map);
             point_avg(&point1, &point2)
-        },
-        _ => {
-            Point::from("")
         }
+        _ => Point::from(""),
     }
 }
 
-const fn point_add(p1: &Point, p2: &Point) -> Point{
+const fn point_add(p1: &Point, p2: &Point) -> Point {
     Point {
-        x: p1.x+p2.x,
-        y: p1.y+p2.y,
+        x: p1.x + p2.x,
+        y: p1.y + p2.y,
     }
 }
 
-const fn point_avg(p1: &Point, p2: &Point) -> Point{
+const fn point_avg(p1: &Point, p2: &Point) -> Point {
     Point {
-        x: i32::midpoint(p1.x,p2.x),
-        y: i32::midpoint(p1.y,p2.y),
+        x: i32::midpoint(p1.x, p2.x),
+        y: i32::midpoint(p1.y, p2.y),
     }
 }
 
@@ -76,7 +85,8 @@ mod tests {
 
     #[test]
     fn test_full_thing() {
-        let input = [ "A is at 10606,13707".to_string(),
+        let input = [
+            "A is at 10606,13707".to_string(),
             "B is +17,-161 from A".to_string(),
             "C is -91,+60 from D".to_string(),
             "E is at 10379,13888".to_string(),
@@ -88,7 +98,12 @@ mod tests {
         let mut map = HashMap::new();
 
         for (i, line) in input.iter().enumerate() {
-            let id = input.get(i).map_or("", |n| n).split_whitespace().next().unwrap_or("");
+            let id = input
+                .get(i)
+                .map_or("", |n| n)
+                .split_whitespace()
+                .next()
+                .unwrap_or("");
             map.insert(id.to_string(), line.clone());
         }
 
@@ -98,7 +113,13 @@ mod tests {
 
     #[test]
     fn test_point_functions() {
-        assert_eq!(point_avg(&Point::from("123,456"), &Point::from("121,464")), Point::from("122,460"));
-        assert_eq!(point_add(&Point::from("-2,+8"), &Point::from("123,456")), Point::from("121,464"));
+        assert_eq!(
+            point_avg(&Point::from("123,456"), &Point::from("121,464")),
+            Point::from("122,460")
+        );
+        assert_eq!(
+            point_add(&Point::from("-2,+8"), &Point::from("123,456")),
+            Point::from("121,464")
+        );
     }
 }
