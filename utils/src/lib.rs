@@ -25,6 +25,57 @@ pub fn process_file(year: &str, day: &str) -> Option<Vec<String>> {
     }
 }
 
+#[derive(Debug)]
+pub struct Matrix<T> {
+    width: usize,
+    height: usize,
+    items: Vec<T>,
+}
+
+impl<T> From<Vec<Vec<T>>> for Matrix<T> {
+    fn from(input: Vec<Vec<T>>) -> Self {
+        Matrix {
+            width: input.first().unwrap_or(&vec![]).len(),
+            height: input.len(),
+            items: input.into_iter().flatten().collect(),
+        }
+    }
+}
+
+impl<T> Matrix<T> {
+    pub fn get_item(&self, (x, y): (usize, usize)) -> Option<&T> {
+        self.items.get(y * self.width + x)
+    }
+
+    #[allow(unused)]
+    pub fn update_item(&mut self, (x, y): (usize, usize), value: T) {
+        let location = y * self.width - 1 + x;
+        if let Some(_) = self.items.get(location) {
+            self.items[location] = value;
+        }
+    }
+
+    pub fn sub_matrix(&self, from: (usize, usize), to: (usize, usize)) -> Self
+    where
+        T: Copy,
+    {
+        let mut items = vec![];
+        for y in from.1..=to.1 {
+            for x in from.0..=to.0 {
+                if let Some(item) = self.get_item((x, y)) {
+                    items.push(*item);
+                }
+            }
+        }
+
+        Matrix {
+            width: to.0 - from.0 + 1,
+            height: to.1 - from.1 + 1,
+            items: items,
+        }
+    }
+}
+
 pub trait ToCharVecExt {
     fn to_char_vec(&self) -> Vec<Vec<char>>;
 }
@@ -51,7 +102,7 @@ pub fn transpose<T>(input: Vec<Vec<T>>) -> Vec<Vec<T>> {
 }
 
 pub trait GetItemExt<T> {
-    fn get_item(&self, x:usize, y: usize) -> Option<&T>;
+    fn get_item(&self, x: usize, y: usize) -> Option<&T>;
 }
 
 impl<T> GetItemExt<T> for &[Vec<T>] {
@@ -60,7 +111,7 @@ impl<T> GetItemExt<T> for &[Vec<T>] {
         match row {
             Some(val) => {
                 return val.get(x);
-            },
+            }
             None => {
                 return None;
             }
