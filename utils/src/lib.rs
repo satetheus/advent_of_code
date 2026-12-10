@@ -50,6 +50,24 @@ pub fn transpose<T>(input: Vec<Vec<T>>) -> Vec<Vec<T>> {
         .collect()
 }
 
+pub trait GetItemExt<T> {
+    fn get_item(&self, x:usize, y: usize) -> Option<&T>;
+}
+
+impl<T> GetItemExt<T> for &[Vec<T>] {
+    fn get_item(&self, x: usize, y: usize) -> Option<&T> {
+        let row = self.get(y);
+        match row {
+            Some(val) => {
+                return val.get(x);
+            },
+            None => {
+                return None;
+            }
+        }
+    }
+}
+
 pub fn split_digits(num: u32) -> Vec<u32> {
     let mut digits = Vec::new();
     let mut remaining = num;
