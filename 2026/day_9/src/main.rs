@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
-use utils::{GetItemExt, process_file};
+use utils::{GetItemExt, ToCharVecExt, process_file};
 
 fn main() {
     if let Some(input) = process_file("2026", "9") {
-        let mut board: Vec<Vec<char>> = input.iter().map(|n| n.chars().collect()).collect();
+        let mut board: Vec<Vec<char>> = input.to_char_vec();
 
         fill_traces(&mut board);
 
