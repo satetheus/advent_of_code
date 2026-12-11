@@ -25,11 +25,11 @@ pub fn process_file(year: &str, day: &str) -> Option<Vec<String>> {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Ord, PartialOrd, Eq, PartialEq)]
 pub struct Matrix<T> {
-    width: usize,
-    height: usize,
-    items: Vec<T>,
+    pub width: usize,
+    pub height: usize,
+    pub items: Vec<T>,
 }
 
 impl<T> From<Vec<Vec<T>>> for Matrix<T> {
@@ -44,12 +44,15 @@ impl<T> From<Vec<Vec<T>>> for Matrix<T> {
 
 impl<T> Matrix<T> {
     pub fn get_item(&self, (x, y): (usize, usize)) -> Option<&T> {
-        self.items.get(y * self.width + x)
+        if x >= self.width || y >= self.height {
+            return None;
+        }
+        self.items.get(y.saturating_mul(self.width).saturating_add(x))
     }
 
     #[allow(unused)]
     pub fn update_item(&mut self, (x, y): (usize, usize), value: T) {
-        let location = y * self.width - 1 + x;
+        let location = y.saturating_mul(self.width) - 1 + x;
         if let Some(_) = self.items.get(location) {
             self.items[location] = value;
         }
@@ -73,6 +76,15 @@ impl<T> Matrix<T> {
             height: to.1 - from.1 + 1,
             items: items,
         }
+    }
+
+    pub fn get_neighbors(&self, point: (usize, usize)) -> [(usize, usize); 4] {
+        [
+            (point.0.saturating_add(1), point.1),
+            (point.0, point.1.saturating_add(1)),
+            (point.0.checked_sub(1).unwrap_or(usize::MAX), point.1),
+            (point.0, point.1.checked_sub(1).unwrap_or(usize::MAX)),
+        ]
     }
 }
 
