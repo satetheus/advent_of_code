@@ -21,7 +21,9 @@ fn main() {
 
             for (robot, goal) in find_robots_and_goals(&full_map) {
                 let map = full_map.sub_matrix(robot, goal);
-                if let Some(dist) = a_star_pathfind(&map,(0,0), (goal.0-robot.0, goal.1-robot.1)) {
+                if let Some(dist) =
+                    a_star_pathfind(&map, (0, 0), (goal.0 - robot.0, goal.1 - robot.1))
+                {
                     sub_dist += dist.try_into().unwrap_or(0);
                 } else {
                     println!("path not found");
@@ -72,7 +74,6 @@ fn a_star_pathfind(
     let mut seen: HashSet<(usize, usize)> = HashSet::new();
     seen.insert(robot);
     heap.push(Priority::from((robot, goal, 0)));
-
 
     while let Some(Priority {
         cost,
@@ -152,7 +153,10 @@ mod tests {
             ],
         };
 
-        assert_eq!(find_robots_and_goals(&map).first().unwrap(), &((0_usize, 0_usize), (6, 6)));
+        assert_eq!(
+            find_robots_and_goals(&map).first().unwrap(),
+            &((0_usize, 0_usize), (6, 6))
+        );
     }
 
     #[test]
@@ -184,22 +188,28 @@ mod tests {
 
     #[test]
     fn test_sub_matrix_util() {
-        let input = Matrix::from(vec![
-            "###################".to_string(),
-            "#@#...#@....#@....#".to_string(),
-            "#.#.#.#.###.#.#####".to_string(),
-            "#...#.#.#.#.#.#...#".to_string(),
-            "#.#####.#.#.#.#.#.#".to_string(),
-            "#....S#...#S#...#S#".to_string(),
-            "###################".to_string(),
-        ].to_char_vec());
-        let expected1 = Matrix::from(vec![
-            "@....".to_string(),
-            ".####".to_string(),
-            ".#...".to_string(),
-            ".#.#.".to_string(),
-            "...#S".to_string(),
-        ].to_char_vec());
+        let input = Matrix::from(
+            vec![
+                "###################".to_string(),
+                "#@#...#@....#@....#".to_string(),
+                "#.#.#.#.###.#.#####".to_string(),
+                "#...#.#.#.#.#.#...#".to_string(),
+                "#.#####.#.#.#.#.#.#".to_string(),
+                "#....S#...#S#...#S#".to_string(),
+                "###################".to_string(),
+            ]
+            .to_char_vec(),
+        );
+        let expected1 = Matrix::from(
+            vec![
+                "@....".to_string(),
+                ".####".to_string(),
+                ".#...".to_string(),
+                ".#.#.".to_string(),
+                "...#S".to_string(),
+            ]
+            .to_char_vec(),
+        );
         assert_eq!(input.sub_matrix((13, 1), (17, 5)), expected1);
     }
 
@@ -249,7 +259,9 @@ mod tests {
 
             for (robot, goal) in find_robots_and_goals(&full_map) {
                 let map = full_map.sub_matrix(robot, goal);
-                if let Some(dist) = a_star_pathfind(&map,(0,0), (goal.0-robot.0, goal.1-robot.1)) {
+                if let Some(dist) =
+                    a_star_pathfind(&map, (0, 0), (goal.0 - robot.0, goal.1 - robot.1))
+                {
                     sub_dist += dist.try_into().unwrap_or(0);
                 } else {
                     println!("path not found");
